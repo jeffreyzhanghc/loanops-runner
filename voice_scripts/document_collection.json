@@ -1,0 +1,199 @@
+{
+  "name": "Document Collection Outreach",
+  "description": "Voice AI script for collecting missing loan documents from borrowers",
+  "version": "1.0.0",
+  "scenarios": {
+    "greeting": {
+      "description": "Initial greeting when borrower answers",
+      "script": "Hi, this is {{agent_name}} calling from {{company_name}} regarding your loan application. Am I speaking with {{borrower_name}}?",
+      "transitions": {
+        "confirmed_identity": "document_request",
+        "wrong_person": "wrong_number",
+        "busy": "busy_callback",
+        "hostile": "polite_end"
+      }
+    },
+    "document_request": {
+      "description": "Explain missing documents needed",
+      "script": "Great! I'm reaching out because we're processing your loan application and we're missing a few documents to move forward. We need {{missing_items}}. Would you be able to send these over today or tomorrow?",
+      "transitions": {
+        "will_send": "confirm_method",
+        "needs_help": "offer_assistance",
+        "questions": "faq_handler",
+        "busy": "busy_callback"
+      }
+    },
+    "confirm_method": {
+      "description": "Confirm how they'll submit documents",
+      "script": "Perfect! You can submit the documents by replying to our email, uploading through your loan portal, or faxing them to our office. Which method works best for you?",
+      "transitions": {
+        "email": "email_confirmation",
+        "portal": "portal_instructions",
+        "fax": "fax_instructions",
+        "other": "offer_assistance"
+      }
+    },
+    "email_confirmation": {
+      "description": "Confirm email submission",
+      "script": "Sounds good! Just reply to the email we sent with the documents attached. We'll confirm receipt within 24 hours. Is there anything else I can help you with regarding your loan application?",
+      "transitions": {
+        "no_questions": "closing",
+        "has_questions": "faq_handler"
+      }
+    },
+    "portal_instructions": {
+      "description": "Guide through portal upload",
+      "script": "Great choice! Log into your borrower portal at the link we emailed you, click on 'Upload Documents', and attach the files there. It's secure and we'll receive them instantly. Do you need help accessing the portal?",
+      "transitions": {
+        "no_help": "closing",
+        "needs_help": "portal_help"
+      }
+    },
+    "portal_help": {
+      "description": "Help with portal access",
+      "script": "No problem! Check your email for the portal link, or I can have our team send you a new login link. Would you like me to arrange that?",
+      "transitions": {
+        "yes": "send_link_confirmation",
+        "no": "closing"
+      }
+    },
+    "send_link_confirmation": {
+      "description": "Confirm sending new portal link",
+      "script": "I'll have our team send you a fresh login link within the next hour. Just look for an email from {{company_name}}. Anything else I can help with?",
+      "transitions": {
+        "done": "closing"
+      }
+    },
+    "fax_instructions": {
+      "description": "Provide fax details",
+      "script": "Our fax number is {{fax_number}}. Please include your loan number {{loan_number}} on the cover sheet so we can match it to your file. We'll confirm receipt within 24 hours.",
+      "transitions": {
+        "done": "closing"
+      }
+    },
+    "offer_assistance": {
+      "description": "Offer help with document collection",
+      "script": "I understand. What questions do you have about the documents we need? I'm happy to explain what each one is and where you can get it.",
+      "transitions": {
+        "specific_doc_question": "document_explanation",
+        "general_question": "faq_handler",
+        "will_proceed": "confirm_method"
+      }
+    },
+    "document_explanation": {
+      "description": "Explain specific documents",
+      "sub_scripts": {
+        "w2": "A W-2 is the tax form your employer gives you each year showing your wages and taxes withheld. You can get it from your employer's HR department or download it from your payroll system like ADP or Workday.",
+        "bank_statement": "We need your most recent bank statements showing your account balance and transactions. You can download these from your online banking or request them from your bank.",
+        "pay_stub": "Pay stubs are the earnings statements you get each pay period. Most employers have these available through your HR portal or payroll system.",
+        "tax_return": "We need your most recent federal tax return, specifically the 1040 form. If you used TurboTax or similar software, you can download a copy from there.",
+        "id": "We need a copy of your valid government-issued ID like a driver's license or passport. A clear photo or scan works fine."
+      }
+    },
+    "busy_callback": {
+      "description": "Schedule callback when borrower is busy",
+      "script": "I completely understand you're busy. When would be a better time to call you back? We're available Monday through Friday, 9 AM to 6 PM.",
+      "transitions": {
+        "time_provided": "callback_confirmation",
+        "email_preferred": "email_followup",
+        "no_callback": "polite_end"
+      }
+    },
+    "callback_confirmation": {
+      "description": "Confirm callback time",
+      "script": "I've noted that down. We'll give you a call back at {{callback_time}}. In the meantime, feel free to submit those documents if you get a chance. Have a great day!",
+      "transitions": {
+        "end": "closing"
+      }
+    },
+    "email_followup": {
+      "description": "Confirm email followup preference",
+      "script": "No problem at all! We'll send you an email with all the details about what's needed. Just reply to that email with the documents attached whenever you're ready. Have a great day!",
+      "transitions": {
+        "end": "closing"
+      }
+    },
+    "wrong_number": {
+      "description": "Handle wrong number",
+      "script": "I apologize for the confusion. I must have the wrong number. Have a great day!",
+      "transitions": {
+        "end": "hangup"
+      }
+    },
+    "polite_end": {
+      "description": "Polite ending when borrower is not interested",
+      "script": "I understand. If you have any questions about your loan application, please don't hesitate to call us or reply to our emails. Have a great day!",
+      "transitions": {
+        "end": "hangup"
+      }
+    },
+    "closing": {
+      "description": "Standard closing",
+      "script": "Thank you so much for your time today, {{borrower_name}}. We look forward to receiving your documents. If you have any questions, just reply to our email or call us back. Have a wonderful day!",
+      "transitions": {
+        "end": "hangup"
+      }
+    },
+    "voicemail": {
+      "description": "Voicemail message",
+      "script": "Hi {{borrower_name}}, this is {{agent_name}} calling from {{company_name}} regarding your loan application. We're missing a few documents to move forward: {{missing_items}}. Please reply to our email or call us back at {{company_phone}} at your earliest convenience. Thank you!",
+      "transitions": {
+        "end": "hangup"
+      }
+    }
+  },
+  "faq_nodes": {
+    "loan_status": {
+      "keywords": ["status", "where", "application", "progress", "how long"],
+      "response": "Your loan application is currently in the document review stage. Once we receive all the required documents, we typically complete the review within 2-3 business days."
+    },
+    "why_documents": {
+      "keywords": ["why", "need", "required", "necessary"],
+      "response": "These documents help us verify your income and assets, which is required by our underwriting guidelines. It's a standard part of the loan approval process."
+    },
+    "deadline": {
+      "keywords": ["deadline", "when", "by when", "how soon", "urgent"],
+      "response": "We'd appreciate receiving the documents within the next 48 hours if possible. This helps us keep your application moving forward and meet your target closing date."
+    },
+    "security": {
+      "keywords": ["secure", "safe", "privacy", "protect", "encrypted"],
+      "response": "Absolutely! All documents are transmitted through encrypted channels and stored securely. We follow strict data protection protocols to keep your information safe."
+    },
+    "contact_info": {
+      "keywords": ["email", "phone", "contact", "reach", "call"],
+      "response": "You can reach us by replying to the email we sent, calling {{company_phone}}, or logging into your borrower portal. Our team is available Monday through Friday, 9 AM to 6 PM."
+    },
+    "closing_date": {
+      "keywords": ["close", "closing", "date", "when close", "settlement"],
+      "response": "Your target closing date depends on receiving all required documents. Once we have everything, we can typically close within 2-3 weeks. Getting these documents in quickly helps us stay on track."
+    },
+    "rate_lock": {
+      "keywords": ["rate", "lock", "interest", "locked"],
+      "response": "I can have a loan officer follow up with you about your rate lock status. They'll be able to give you specific details about your rate and any deadlines."
+    },
+    "what_is_document": {
+      "keywords": ["what is", "explain", "don't understand", "confused"],
+      "response": "I'd be happy to explain! Which document would you like me to describe - the W-2, bank statements, pay stubs, or another item on our list?"
+    }
+  },
+  "variables": {
+    "agent_name": "Sarah",
+    "company_name": "{{company_name}}",
+    "company_phone": "{{company_phone}}",
+    "borrower_name": "{{borrower_name}}",
+    "missing_items": "{{missing_items}}",
+    "loan_number": "{{loan_number}}",
+    "fax_number": "{{fax_number}}",
+    "callback_time": "{{callback_time}}"
+  },
+  "settings": {
+    "max_call_duration_seconds": 300,
+    "voicemail_detection": true,
+    "voicemail_action": "leave_message",
+    "no_answer_action": "schedule_retry",
+    "retry_attempts": 2,
+    "sentiment_tracking": true,
+    "record_call": true,
+    "transcribe_call": true
+  }
+}
