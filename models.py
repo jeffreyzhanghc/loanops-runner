@@ -42,12 +42,21 @@ class CadenceConfig(BaseModel):
     @classmethod
     def from_list(cls, steps_list: list[dict], start_time: datetime | None = None) -> "CadenceConfig":
         """
-        Create from list format like [{"call": "4h"}, {"email": "4h"}]
+        Create from list format. Supports both:
+        - [{"call": "4h"}, {"email": "4h"}]  (action as key, interval as value)
+        - [{"action": "email", "interval": "1s"}, {"action": "call", "interval": "10s"}]
         """
         steps = []
         for step_dict in steps_list:
-            for action, interval in step_dict.items():
+            if "action" in step_dict:
+                # Explicit format: {"action": "email", "interval": "1s"}
+                action = step_dict["action"]
+                interval = step_dict.get("interval", "0m")
                 steps.append(CadenceStep(action=action, interval=interval))
+            else:
+                # Key-value format: {"email": "1s"} (one step per dict)
+                for action, interval in step_dict.items():
+                    steps.append(CadenceStep(action=action, interval=interval))
         return cls(
             start_time=start_time or utc_now(),
             steps=steps,
